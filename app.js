@@ -25,6 +25,7 @@ function desenho(html) {
 const corDe = n => n.cor || CORES_NOVELO[n.id % CORES_NOVELO.length];
 function foto(item, classe = '') {
   if (item.foto) return el('img', { className: 'foto ' + classe, src: item.foto, alt: item.nome });
+  if (item.desenho) return el('img', { className: 'foto inteiro ' + classe, src: item.desenho, alt: item.nome });
   return el('div', { className: 'foto ' + classe }, desenho(svgNovelo(item.cor || CORES_NOVELO[(item.id || 0) % 6])));
 }
 function topo(titulo, voltar) {
@@ -80,6 +81,15 @@ function cartao(p) {
   return el('button', { className: 'cartao', onclick: () => fichaProjeto(p.id) }, foto(p), el('div', { textContent: p.nome }));
 }
 
+function solto(p, n) {
+  const imagem = p.desenho ? el('img', { src: p.desenho, alt: '' })
+    : p.foto ? el('img', { src: p.foto, alt: '', className: 'semrecorte' })
+    : desenho(svgNovelo(CORES_NOVELO[p.id % CORES_NOVELO.length]));
+  const b = el('button', { className: 'solto', onclick: () => fichaProjeto(p.id) }, imagem, el('small', { textContent: p.nome }));
+  b.style.setProperty('--rodar', [-6, 4, 7, -3, 2, -8][n % 6] + 'deg');
+  return b;
+}
+
 async function porFazer() {
   const lista = (await listar('projetos')).filter(p => !p.feito);
   mostrar(topo('Por fazer', inicio),
@@ -121,7 +131,7 @@ async function caixas(atual) {
   const lista = (await listar('projetos')).filter(p => p.feito && p.categoria === todas[i]);
   const mudar = passo => caixas(todas[(i + passo + todas.length) % todas.length]);
   const caixa = el('div', { className: 'caixa' }, el('div', { className: 'rolar' },
-    lista.length ? el('div', { className: 'grelha' }, ...lista.map(cartao))
+    lista.length ? el('div', { className: 'monte' }, ...lista.map(solto))
       : el('p', { className: 'vazio', textContent: 'Caixa vazia' })));
   // deslizar para o lado também muda de caixa
   let x = null, y = null;
@@ -162,10 +172,47 @@ function janela(...filhos) {
   return d;
 }
 
+// mostra o recorte e deixa afiná-lo antes de usar
+async function criarDesenho(ficheiro, usar) {
+  const imagem = await lerImagem(ficheiro);
+  const toques = [];
+  let mascara, resultado, pendente;
+  const tela = el('canvas', { width: imagem.width, height: imagem.height, className: 'recorte' });
+  const previa = el('img', { className: 'previa', alt: 'Como fica na caixa' });
+  const aviso = el('p', { className: 'aviso' });
+  const forca = el('input', { type: 'range', min: 8, max: 120, value: 42 });
+  const atualizar = () => {
+    mascara = recortar(imagem, Number(forca.value), toques);
+    const copia = new ImageData(new Uint8ClampedArray(imagem.data), imagem.width, imagem.height);
+    mascara.forEach((v, p) => { copia.data[p*4+3] = v ? 255 : 0; });
+    tela.getContext('2d').putImageData(copia, 0, 0);
+    resultado = desenhar(imagem, mascara);
+    previa.hidden = !resultado;
+    if (resultado) previa.src = resultado;
+    aviso.textContent = resultado ? '' : 'Quase tudo foi apagado. Baixa a força do recorte.';
+  };
+  forca.oninput = () => { clearTimeout(pendente); pendente = setTimeout(atualizar, 150); };
+  tela.onclick = e => {
+    const r = tela.getBoundingClientRect();
+    const x = Math.floor((e.clientX - r.left) / r.width * imagem.width);
+    const y = Math.floor((e.clientY - r.top) / r.height * imagem.height);
+    toques.push(Math.min(imagem.height - 1, Math.max(0, y)) * imagem.width + Math.min(imagem.width - 1, Math.max(0, x)));
+    atualizar();
+  };
+  atualizar();
+  const d = janela(el('h2', { textContent: 'O teu desenho' }),
+    el('p', { textContent: 'Toca no que sobrar do fundo para o apagar.' }), tela,
+    el('label', {}, 'Força do recorte', forca),
+    botao('Desfazer último toque', () => { toques.pop(); atualizar(); }),
+    el('label', {}, 'Na caixa fica assim'), previa, aviso,
+    botao('Usar este desenho', () => { if (resultado) { usar(resultado); d.close(); } }, 'botao cheio'),
+    botao('Cancelar', () => d.close()));
+}
+
 async function formulario(tabela, item, depois) {
   const campos = tabela === 'novelos' ? CAMPOS_NOVELO : CAMPOS_PROJETO;
   const entradas = {};
-  let imagem = item.foto || '', aLer = Promise.resolve();
+  let imagem = item.foto || '', desenhoNovo = item.desenho || '', aLer = Promise.resolve();
   const escolher = el('input', { type: 'file', accept: 'image/*' });
   escolher.onchange = () => {
     if (escolher.files[0]) aLer = reduzirFoto(escolher.files[0]).then(r => { imagem = r; }, e => alert(e.message));
@@ -188,6 +235,28 @@ async function formulario(tabela, item, depois) {
     sel.onchange = () => { nova.hidden = sel.value !== ''; nova.required = sel.value === ''; };
     entradas.categoria = { get value() { return sel.value || nova.value; } };
     form.append(el('label', {}, 'Categoria', sel, nova));
+
+    const amostra = el('img', { className: 'previa', alt: 'Desenho para a caixa' });
+    const retirar = botao('Retirar desenho', () => definir(''));
+    function definir(v) {
+      desenhoNovo = v;
+      amostra.hidden = retirar.hidden = !v;
+      if (v) amostra.src = v;
+    }
+    const abrir = f => criarDesenho(f, definir).catch(e => alert(e.message));
+    const origem = el('input', { type: 'file', accept: 'image/*' });
+    origem.onchange = () => { if (origem.files[0]) abrir(origem.files[0]); origem.value = ''; };
+    const colar = botao('Colar recorte copiado no iPhone', async () => {
+      try {
+        for (const item of await navigator.clipboard.read()) {
+          const tipo = item.types.find(t => t.startsWith('image/'));
+          if (tipo) return abrir(await item.getType(tipo));
+        }
+        alert('Não há nenhuma imagem copiada.');
+      } catch { alert('Não consegui colar. Experimenta guardar o recorte e escolhê-lo como fotografia.'); }
+    });
+    form.append(el('label', {}, 'Desenho para a caixa (escolhe uma fotografia)', origem), colar, amostra, retirar);
+    definir(desenhoNovo);
   }
   let janelaAtual, aGuardar = false;
   form.append(el('button', { type: 'submit', className: 'botao cheio', textContent: 'Guardar' }),
@@ -199,7 +268,7 @@ async function formulario(tabela, item, depois) {
     aGuardar = true;
     try {
       await aLer;
-      const novo = { ...item, foto: imagem };
+      const novo = { ...item, foto: imagem, desenho: desenhoNovo };
       for (const [chave, c] of Object.entries(entradas)) novo[chave] = c.value.trim();
       novo.id = await guardar(tabela, novo);
       janelaAtual.close();
@@ -226,7 +295,7 @@ async function copiaSeguranca() {
     try {
       const copia = JSON.parse(await entrada.files[0].text());
       const valida = ['novelos', 'projetos'].every(t => Array.isArray(copia[t]) &&
-        copia[t].every(i => i && typeof i.nome === 'string' && (!i.foto || i.foto.startsWith('data:image/'))));
+        copia[t].every(i => i && typeof i.nome === 'string' && ['foto', 'desenho'].every(c => !i[c] || String(i[c]).startsWith('data:image/'))));
       if (!valida) throw new Error('não é uma cópia do cantinho');
       if (!confirm('Substituir o que tens agora pelo conteúdo desta cópia?')) return;
       await repor(copia);

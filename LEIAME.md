@@ -18,3 +18,9 @@ Se apagares o ícone, podes perder os dados. Faz cópias: estante > "Cópia de s
 - Cores e tamanhos: `estilo.css`
 - Gato, cadeirão, caixa e novelos: `desenhos.js`
 - Categorias e campos: `app.js` (no início)
+
+## Desenhos na caixa
+Ao adicionar ou editar um projeto feito, em "Desenho para a caixa" escolhe uma fotografia.
+- Fotografa a peça num fundo liso, de cor diferente da lã, com boa luz e sem tocar nas margens.
+- Para um recorte melhor: na app Fotografias, mantém o dedo sobre a peça > "Copiar", e depois usa "Colar recorte".
+- Ajusta em `recorte.js` o número de cores do desenho.

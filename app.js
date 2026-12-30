@@ -125,11 +125,19 @@ async function categorias() {
   return [...new Set([...CATEGORIAS, ...usadas])];
 }
 
-async function caixas(atual) {
+async function caixas(atual, lado = 0) {
   const todas = await categorias();
   const i = Math.max(0, todas.indexOf(atual));
   const lista = (await listar('projetos')).filter(p => p.feito && p.categoria === todas[i]);
-  const mudar = passo => caixas(todas[(i + passo + todas.length) % todas.length]);
+  // a caixa atual sai para um lado e a seguinte entra pelo outro
+  const mudar = async passo => {
+    if (aDeslizar) return;
+    aDeslizar = true;
+    try {
+      await deslizar([0, -passo], 'ease-in');
+      await caixas(todas[(i + passo + todas.length) % todas.length], passo);
+    } finally { aDeslizar = false; }
+  };
   const caixa = el('div', { className: 'caixa' }, el('div', { className: 'rolar' },
     lista.length ? el('div', { className: 'monte' }, ...lista.map(solto))
       : el('p', { className: 'vazio', textContent: 'Caixa vazia' })));
@@ -146,6 +154,16 @@ async function caixas(atual) {
   mostrar(topo('Feitos', inicio), el('h2', { textContent: todas[i], style: 'text-align:center' }), caixa,
     el('div', { className: 'setas' }, anterior, el('span', { textContent: `${i + 1} de ${todas.length}` }), seguinte),
     mais('Adicionar projeto feito', () => formulario('projetos', { feito: true, categoria: todas[i] }, novo => caixas(novo.categoria))));
+  if (lado) await deslizar([lado, 0], 'ease-out');
+}
+
+let aDeslizar = false;
+// move o nome e a caixa: -1 = fora à esquerda, 0 = no sítio, 1 = fora à direita
+function deslizar([de, para], easing) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const passos = [de, para].map(v => ({ transform: `translateX(${v * 110}%)` }));
+  return Promise.all([...ecra.querySelectorAll(':scope > h2, :scope > .caixa')]
+    .map(e => e.animate(passos, { duration: 240, easing, fill: 'forwards' }).finished));
 }
 
 // reduz a fotografia para não encher o telemóvel

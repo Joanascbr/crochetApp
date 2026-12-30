@@ -2,13 +2,13 @@
 :root{
   --fundo:#1f3336; --fundo-claro:#2a4346; --papel:#efe7d6; --tinta:#1d2b45;
   --texto:#f1e9d8; --suave:#c9c0ad; --destaque:#b6594a; --rosa:#e6a184;
-  --madeira:#6b4632; --tabua:#d3b98f; --cartao:#c39765; --cartao-escuro:#8c603a;
+  --letra:"Times New Roman",Times,serif; --madeira:#6b4632; --tabua:#d3b98f; --cartao:#c39765; --cartao-escuro:#8c603a;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--fundo);color:var(--texto);
-  font-family:"Courier Prime",ui-monospace,"Courier New",monospace;font-size:16px}
+  font-family:var(--letra);font-size:18px}
 #ecra{height:100dvh;overflow:hidden;display:flex;flex-direction:column}
-h1,h2{font-family:ui-serif,"New York",Georgia,serif;font-weight:400;margin:0;overflow-wrap:anywhere}
+h1,h2{font-family:var(--letra);font-weight:400;margin:0;overflow-wrap:anywhere}
 button{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation}
 button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--rosa);outline-offset:2px}
 
@@ -77,3 +77,13 @@ dialog .botao.cheio{color:#fff;border-color:var(--destaque)}
 .previa[hidden],button[hidden]{display:none}
 input[type=range]{padding:0;background:none;height:44px}
 .foto.inteiro{object-fit:contain;padding:16px}
+input::file-selector-button{font:inherit}
+
+/* animações: o gato balança e tricota devagar (PERSONALIZAR os segundos) */
+.gato{transform-origin:208px 566px;animation:balancar 5s ease-in-out infinite}
+.agulha{animation:tricotar 2.4s ease-in-out infinite}
+.agulha1{transform-origin:200px 504px}
+.agulha2{transform-origin:222px 503px;animation-direction:reverse;animation-delay:-1.2s}
+@keyframes balancar{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes tricotar{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@media (prefers-reduced-motion:reduce){.gato,.agulha{animation:none}}

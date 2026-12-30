@@ -31,7 +31,7 @@ function cena() {
   <rect x="-800" y="590" width="1990" height="900" fill="#6b4632"/>
   <path d="${[-3,-2,-1,0,1,2,3,4,5,6,7,8].map(i => `M${i * 64} 590v900`).join('')}" stroke="#000" stroke-opacity=".22" stroke-width="2"/>
   <text x="24" y="76" font-size="12" letter-spacing="3" style="fill:#e6a184">O MEU</text>
-  <text x="24" y="114" font-size="38" font-family="ui-serif,'New York',Georgia,serif">cantinho</text>
+  <text x="24" y="114" font-size="38">cantinho</text>
   ${zona('novelos', 'Os meus novelos', `${area(28, 160, 334, 100)}
     ${bola(44, 170, 74, '#b6594a')}${bola(122, 180, 64, '#e6d3b0')}${bola(192, 170, 74, '#c4923a')}${bola(272, 176, 68, '#4f7a80')}
     <rect x="28" y="243" width="334" height="14" fill="#d3b98f"/>`)}
@@ -42,12 +42,15 @@ function cena() {
   <path d="M86 530Q86 505 112 505T138 530V632H86ZM272 530Q272 505 298 505T324 530V632H272Z" fill="#a84d3e"/>
   <rect x="104" y="560" width="202" height="76" rx="18" fill="#b6594a"/>
   <path d="M112 636l-8 34h14l10-34zM298 636l8 34h-14l-10-34z" fill="#3b2418"/>
+  <g class="gato">
   <path d="M174 566C160 520 170 482 190 466C178 454 176 436 180 418L178 388L198 402Q208 398 218 402L238 388L236 418C240 436 238 454 226 466C248 484 254 522 242 566Z" fill="#17120f"/>
   <path d="M242 560C280 566 288 540 274 524" fill="none" stroke="#17120f" stroke-width="13" stroke-linecap="round"/>
   <path d="M192 428q6 5 12 0M214 428q6 5 12 0" fill="none" stroke="#e3b866" stroke-width="2.5" stroke-linecap="round"/>
   <rect x="180" y="506" width="60" height="42" rx="4" fill="#c4923a"/>
   <path d="M186 516h48M186 527h48M186 538h48" stroke="#8d6522" stroke-width="2" stroke-dasharray="6 3"/>
-  <path d="M164 488L236 520M254 484L190 522" stroke="#e6d3b0" stroke-width="4" stroke-linecap="round"/>`)}
+  <path class="agulha agulha1" d="M164 488L236 520" stroke="#e6d3b0" stroke-width="4" stroke-linecap="round"/>
+  <path class="agulha agulha2" d="M254 484L190 522" stroke="#e6d3b0" stroke-width="4" stroke-linecap="round"/>
+  </g>`)}
   <path d="M238 540C300 556 262 640 330 690" fill="none" stroke="#c4923a" stroke-width="3"/>
   ${bola(308, 668, 52, '#c4923a')}
   ${zona('feitos', 'Projetos feitos', `${area(12, 670, 144, 140)}

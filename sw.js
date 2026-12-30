@@ -1,5 +1,5 @@
 // Permite abrir a app sem internet. Vai primeiro à rede, para apanhar as tuas alterações.
-const NOME = 'cantinho-v2';
+const NOME = 'cantinho-v3';
 const FICHEIROS = ['./', 'index.html', 'estilo.css', 'desenhos.js', 'dados.js', 'recorte.js', 'app.js', 'manifest.webmanifest', 'icone-180.png', 'icone-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NOME).then(c => c.addAll(FICHEIROS))));
 self.addEventListener('fetch', e => {
